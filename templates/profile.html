@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">My Profile</h2>
+<div class="profile">
+  <div class="left">
+    {% set ava = owner.avatar if owner.avatar else 'https://i.pravatar.cc/150?u=' ~ owner.id %}
+    <img class="avatar" src="{{ ava }}">
+    <form method="post" enctype="multipart/form-data" class="form">
+      <textarea name="bio" placeholder="Bio (max 300)">{{ owner.bio }}</textarea>
+      <label>Avatar: <input type="file" name="avatar" accept="image/*"></label>
+      <button class="btn" type="submit">Save</button>
+    </form>
+  </div>
+  <div class="right">
+    <div class="panel">
+      <h3>Upload Song (Artist/Premium)</h3>
+      <form method="post" action="{{ url_for('upload_song') }}" enctype="multipart/form-data" class="form">
+        <input name="title" placeholder="Song title" required>
+        <label>Audio: <input type="file" name="audio" accept="audio/*" required></label>
+        <label>Cover: <input type="file" name="cover" accept="image/*"></label>
+        <button class="btn" type="submit">Upload</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>Create Playlist</h3>
+      <form method="post" action="{{ url_for('playlist_create') }}" class="form">
+        <input name="name" placeholder="Playlist name" required>
+        <label><input type="checkbox" name="is_public" checked> Public</label>
+        <button class="btn" type="submit">Create</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>My Songs</h3>
+      <ul class="list">
+      {% for s in my_songs %}
+        <li>
+          <img class="mini" src="{{ s.cover_path or 'static/uploads/covers/song_cover.jpg' }}"> {{ s.title }}
+          <a class="btn sm" href="{{ url_for('play', song_id=s.id) }}">Play</a>
+        </li>
+      {% else %}
+        <li>ยังไม่มีเพลง</li>
+      {% endfor %}
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>My Playlists</h3>
+      <ul class="list">
+      {% for p in my_playlists %}
+        <li>
+          <b>{{ p.name }}</b> ({{ 'public' if p.is_public else 'private' }})
+          <form method="post" action="{{ url_for('playlist_delete', pid=p.id) }}" style="display:inline">
+            <button class="btn sm danger" type="submit">Delete</button>
+          </form>
+        </li>
+      {% else %}
+        <li>ยังไม่มีเพลย์ลิสต์</li>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

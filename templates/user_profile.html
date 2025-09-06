@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">Profile @{{ user.username }}</h2>
+<div class="profile">
+  <div class="left">
+    <img class="avatar" src="{{ user.avatar or 'https://i.pravatar.cc/150?u=' ~ user.id }}">
+    <div class="form">
+      <p>{{ user.bio or 'No bio' }}</p>
+      {% if not is_me %}
+        <form method="post" action="{{ url_for('follow_toggle', user_id=user.id) }}">
+          <button class="btn">{{ 'Following' if following else 'Follow' }}</button>
+        </form>
+        <form method="post" action="{{ url_for('block_user', user_id=user.id) }}">
+          <button class="btn danger">Block</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="right">
+    <div class="panel">
+      <h3>Songs</h3>
+      <ul class="list">
+      {% for s in songs %}
+        <li>
+          <img class="mini" src="{{ s.cover_path or 'static/uploads/covers/song_cover.jpg' }}"> {{ s.title }}
+          <a class="btn sm" href="{{ url_for('play', song_id=s.id) }}">Play</a>
+        </li>
+      {% else %}
+        <li>ยังไม่มีเพลง</li>
+      {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

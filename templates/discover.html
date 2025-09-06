@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">Discover & Search</h2>
+<form class="form" method="get">
+  <input name="q" value="{{ q }}" placeholder="ค้นหา user หรือเพลง...">
+  <button class="btn" type="submit">ค้นหา</button>
+</form>
+
+<h3>Users</h3>
+<div class="grid sm">
+  {% for u in users %}
+  <div class="card">
+    <img src="{{ u.avatar or 'https://i.pravatar.cc/160?u=' ~ u.id }}" class="cover" style="height:120px;">
+    <div class="card-body">
+      <div class="song-title">@{{ u.username }}</div>
+      <div class="actions">
+        <a class="btn sm" href="{{ url_for('view_user', username=u.username) }}">View</a>
+        {% if current_user.is_authenticated and u.id != current_user.id %}
+        <form method="post" action="{{ url_for('follow_toggle', user_id=u.id) }}">
+          <button class="btn sm">{{ 'Following' if u.id in following_ids else 'Follow' }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <p>ไม่พบผู้ใช้</p>
+  {% endfor %}
+</div>
+
+<h3 style="margin-top:16px;">Songs</h3>
+<div class="toolbar">
+  {% if current_user.is_authenticated %}<button class="btn play-all" data-scope="songs">Play All</button>{% endif %}
+</div>
+<div class="grid" id="songs">
+  {% for s in songs %}
+  <div class="card">
+    <img src="{{ s.cover_path or 'static/uploads/covers/song_cover.jpg' }}" class="cover" alt="">
+    <div class="card-body">
+      <div class="song-title">{{ s.title }}</div>
+      <div class="actions">
+        <a class="btn track" data-src="{{ url_for('play', song_id=s.id) }}" data-title="{{ s.title }}">▶️ Play</a>
+        {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('like_song', song_id=s.id) }}">
+          <button class="btn sm">{{ '💜 Liked' if s.id in liked_song_ids else '🤍 Like' }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+    <p>ไม่พบเพลง</p>
+  {% endfor %}
+</div>
+{% endblock %}

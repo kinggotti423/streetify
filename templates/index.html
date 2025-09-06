@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">🔥 Trending Now</h2>
+<div class="toolbar">
+  {% if current_user.is_authenticated %}
+  <button class="btn play-all" data-scope="grid">Play All</button>
+  {% endif %}
+</div>
+<div class="grid" id="grid">
+  {% for s in songs %}
+  <div class="card">
+    <img src="{{ s.cover_path or 'static/uploads/covers/song_cover.jpg' }}" class="cover" alt="">
+    <div class="card-body">
+      <div class="song-title">{{ s.title }}</div>
+      <div class="song-artist">
+        {% set a = users.get(s.artist_id) %}
+        {% if a %}
+          <a href="{{ url_for('view_user', username=a.username) }}">@{{ a.username }}</a>
+        {% else %}
+          @unknown
+        {% endif %}
+      </div>
+      <div class="actions">
+        <a class="btn track" data-src="{{ url_for('play', song_id=s.id) }}" data-title="{{ s.title }}">▶️ Play</a>
+        <span class="plays">{{ s.plays }} plays</span>
+        {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('like_song', song_id=s.id) }}">
+          <button class="btn sm">{{ '💜 Liked' if s.id in liked_song_ids else '🤍 Like' }}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% if not songs %}<p>ยังไม่มีเพลง ลองอัปโหลดจากโปรไฟล์</p>{% endif %}
+{% endblock %}

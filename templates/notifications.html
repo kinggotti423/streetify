@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">Notifications</h2>
+<form method="post" action="{{ url_for('notifications_read_all') }}" class="form">
+  <button class="btn" type="submit">Mark all as read</button>
+</form>
+<ul class="list">
+  {% for n in items %}
+  <li>
+    <span class="badge {{ '' if n.is_read else 'on' }}">{{ '•' if not n.is_read else '' }}</span>
+    {{ n.text }}
+    {% if n.link %}<a class="btn sm" href="{{ n.link }}">เปิด</a>{% endif %}
+    <span class="muted">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+  </li>
+  {% else %}
+  <li>ยังไม่มีการแจ้งเตือน</li>
+  {% endfor %}
+</ul>
+{% endblock %}

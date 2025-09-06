@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">Community</h2>
+<form method="post" enctype="multipart/form-data" class="form">
+  <textarea name="content" placeholder="แชร์อะไรหน่อย..." required></textarea>
+  <label>รูปภาพ: <input type="file" name="image" accept="image/*"></label>
+  <select name="visibility">
+    <option value="public">Public</option>
+    <option value="private">Private</option>
+  </select>
+  <button class="btn" type="submit">โพสต์</button>
+</form>
+
+<div class="feed">
+  {% for p in posts %}
+  <article class="post">
+    <div class="post-head">
+      {% set u = users.get(p.user_id) %}
+      <div class="avatar tiny" style="background-image:url('{{ (u.avatar if (u and u.avatar) else 'https://i.pravatar.cc/80?u=' ~ p.user_id) }}')"></div>
+      <div>
+        <div class="uname">@{{ u.username if u else 'user' ~ p.user_id }}</div>
+        <div class="ts">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }} · {{ 'Public' if p.is_public else 'Private' }}</div>
+      </div>
+      <div class="post-actions">
+        {% if p.user_id != current_user.id %}
+        <form method="post" action="{{ url_for('block_user', user_id=p.user_id) }}" class="inline"><button class="btn sm danger">Block</button></form>
+        <form method="post" action="{{ url_for('post_like', post_id=p.id) }}" class="inline"><button class="btn sm">💗 Like ({{ p.likes|length }})</button></form>
+        {% endif %}
+        {% if p.user_id == current_user.id %}
+        <form method="post" action="{{ url_for('post_delete', post_id=p.id) }}" class="inline"><button class="btn sm danger">Delete</button></form>
+        {% endif %}
+      </div>
+    </div>
+    <div class="post-body">
+      <p>{{ p.content }}</p>
+      {% if p.image_path %}<img class="post-img" src="/{{ p.image_path }}">{% endif %}
+    </div>
+    <details class="comments">
+      <summary>ความคิดเห็น ({{ p.comments|length }})</summary>
+      <form method="post" action="{{ url_for('post_comment', post_id=p.id) }}" class="form">
+        <input name="text" placeholder="เขียนคอมเมนต์...">
+        <button class="btn sm" type="submit">ส่ง</button>
+      </form>
+      {% for c in p.comments %}
+        <div class="comment-item">
+          <b>@{{ users.get(c.user_id).username if users.get(c.user_id) else 'user' ~ c.user_id }}</b> {{ c.text }}
+          <span class="ts">{{ c.created_at.strftime('%H:%M') }}</span>
+        </div>
+      {% endfor %}
+    </details>
+  </article>
+  {% else %}
+    <p>ยังไม่มีโพสต์</p>
+  {% endfor %}
+</div>
+{% endblock %}

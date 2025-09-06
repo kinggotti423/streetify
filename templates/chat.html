@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">Direct Messages</h2>
+
+{% if other %}
+<div id="chat" class="chat">
+  <div class="chat-head">
+    <div class="avatar tiny" style="background-image:url('https://i.pravatar.cc/80?u={{ other.id }}')"></div>
+    <div class="uname">@{{ other.username }}</div>
+  </div>
+  <div id="chat-log" class="chat-log" data-me="{{ current_user.id }}" data-other="{{ other.id }}">
+    {% for m in messages %}
+    <div class="msg {{ 'me' if m.sender_id==current_user.id else 'other' }}">
+      <div class="bubble">{{ m.text }} · {{ m.created_at.strftime('%H:%M') }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <form id="chat-form" class="chat-form" onsubmit="return false;">
+    <input id="chat-input" placeholder="พิมพ์ข้อความ...">
+    <button class="btn" id="chat-send">ส่ง</button>
+  </form>
+</div>
+{% else %}
+<ul class="dm-list">
+  {% for u in users %}
+    <li><a class="btn" href="{{ url_for('chat_room', user_id=u.id) }}">คุยกับ @{{ u.username }}</a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

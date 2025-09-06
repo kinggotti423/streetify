@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title">Create account</h2>
+<form method="post" class="form">
+  <input name="username" placeholder="Username" required>
+  <input name="password" type="password" placeholder="Password" required>
+  <select name="role">
+    <option value="normal">Normal</option>
+    <option value="premium">Premium</option>
+    <option value="artist">Artist</option>
+  </select>
+  <button class="btn" type="submit">Sign up</button>
+</form>
+{% endblock %}
